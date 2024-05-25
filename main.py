@@ -48,11 +48,27 @@ def get_songs_by_artist(token, artist_id):
     return json_result
 
 
-token = get_token()
-result = search_for_artist(token, 'Пошлая Молли')
-print(result.get('name'))
-artist_id = result.get('id')
-songs = get_songs_by_artist(token, artist_id)
+def search_for_track_information(token, track_name):
+    query_url = f'https://api.spotify.com/v1/search?q={track_name}&type=track&limit=1'
+    search_result = get(query_url, headers=get_auth_header(token))
+    json_search_result = json.loads(search_result.content)['tracks']
+    track_id = json_search_result['items'][-1].get('id')
+    url_with_id = f'https://api.spotify.com/v1/tracks/{track_id}'
+    result_search_track_by_id = get(url_with_id, headers=get_auth_header(token))
+    json_result = json.loads(result_search_track_by_id.content)
+    result = [f'name of the track: {json_result.get("name")}', f'artists: {json_result.get("artists")[0].get("name")}', f'album: {"single" if json_result.get("album").get("album_type") == "single" else json_result.get("album").get("name")}', f'popularity: {json_result.get("popularity")}']
+    return '\n'.join(result)
 
-for idx, song in enumerate(songs):
-    print(f'{idx + 1}. {song.get("name")}')
+
+token = get_token()
+# a = search_for_track_information(token, 'ванька встанька 2')
+# print(a)
+
+# result = search_for_artist(token, 'Пошлая Молли')
+# print(result.get('name'))
+
+# artist_id = result.get('id')
+# songs = get_songs_by_artist(token, artist_id)
+#
+# for idx, song in enumerate(songs):
+#     print(f'{idx + 1}. {song.get("name")}')
