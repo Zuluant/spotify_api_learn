@@ -2,6 +2,7 @@ import json
 import os
 import base64
 from requests import post, get
+import re
 
 CLIENT_ID = os.environ.get('CLIENT_ID_SPOTIFY_API')
 CLIENT_SECRET = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
@@ -58,6 +59,14 @@ def search_for_track_information(token, track_name):
     json_result = json.loads(result_search_track_by_id.content)
     result = [f'name of the track: {json_result.get("name")}', f'artists: {json_result.get("artists")[0].get("name")}', f'album: {"single" if json_result.get("album").get("album_type") == "single" else json_result.get("album").get("name")}', f'popularity: {json_result.get("popularity")}']
     return '\n'.join(result)
+
+
+def get_id_from_link(link):
+    result = {'id': re.search('\/(\d.*)\?', link).group(1)}
+    return result
+
+
+print(get_id_from_link('https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'))
 
 
 token = get_token()
