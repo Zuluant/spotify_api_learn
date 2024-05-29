@@ -63,8 +63,7 @@ def get_id_from_url(url):
     return result
 
 
-def get_track_info(token, url):
-    track_id = get_id_from_url(url).get('id')
+def get_track_info(token, track_id):
     url = f'https://api.spotify.com/v1/tracks/{track_id}'
     headers = get_auth_header(token)
     response = requests.get(url, headers=headers)
@@ -76,9 +75,10 @@ def get_track_info(token, url):
 if __name__ == "__main__":
 
     legit_url = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
-
+    result_get_id_from_url = get_id_from_url(legit_url)
+    track_id = result_get_id_from_url.get('id')
     token = get_token()
-    print(get_track_info(token, legit_url))
+    print(get_track_info(token, track_id))
 
     # result = search_for_artist(token, 'Пошлая Молли')
     # print(result.get('name'))
