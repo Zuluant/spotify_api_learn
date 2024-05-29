@@ -2,6 +2,7 @@ import json
 import os
 import base64
 from requests import post, get
+import re
 
 CLIENT_ID = os.environ.get('CLIENT_ID_SPOTIFY_API')
 CLIENT_SECRET = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
@@ -48,11 +49,23 @@ def get_songs_by_artist(token, artist_id):
     return json_result
 
 
-token = get_token()
-result = search_for_artist(token, 'Пошлая Молли')
-print(result.get('name'))
-artist_id = result.get('id')
-songs = get_songs_by_artist(token, artist_id)
+def get_id_from_url(url):
+    pattern = '\/(\d.*)\?'
+    re_pattern_id = re.search(pattern, url)
+    id_from_url = re_pattern_id.group(1)
+    result = {
+        'id': id_from_url
+    }
+    return result
 
-for idx, song in enumerate(songs):
-    print(f'{idx + 1}. {song.get("name")}')
+print(get_id_from_url('https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'))
+
+
+token = get_token()
+# result = search_for_artist(token, 'Пошлая Молли')
+# print(result.get('name'))
+# artist_id = result.get('id')
+# songs = get_songs_by_artist(token, artist_id)
+#
+# for idx, song in enumerate(songs):
+#     print(f'{idx + 1}. {song.get("name")}')
