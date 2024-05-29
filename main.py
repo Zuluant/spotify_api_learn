@@ -75,8 +75,8 @@ def get_track_info(token, track_id):
 if __name__ == "__main__":
 
     legit_url = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
-    result_get_id_from_url = get_id_from_url(legit_url)
-    track_id = result_get_id_from_url.get('id')
+    track_data = get_id_from_url(legit_url)
+    track_id = track_data.get('id')
     token = get_token()
     print(get_track_info(token, track_id))
 
