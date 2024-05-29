@@ -1,7 +1,7 @@
 import json
 import os
 import base64
-from requests import post, get
+import requests
 import re
 
 CLIENT_ID = os.environ.get('CLIENT_ID_SPOTIFY_API')
@@ -18,7 +18,7 @@ def get_token():
         'Content-Type': 'application/x-www-form-urlencoded'
     }
     data = {'grant_type': 'client_credentials'}
-    result = post(url, headers=headers, data=data)
+    result = requests.post(url, headers=headers, data=data)
     json_result = json.loads(result.content)
     token = json_result['access_token']
     return token
@@ -33,7 +33,7 @@ def search_for_artist(token, artist_name):
     query = f'?q={artist_name}&type=artist&limit=1'
 
     query_url = f'{url}{query}'
-    result = get(query_url, headers=headers)
+    result = requests.get(query_url, headers=headers)
     json_result = json.loads(result.content)['artists']['items']
     if len(json_result) == 0:
         print('No artist with this name exists...')
@@ -44,7 +44,7 @@ def search_for_artist(token, artist_name):
 def get_songs_by_artist(token, artist_id):
     url = f'https://api.spotify.com/v1/artists/{artist_id}/top-tracks?country=US'
     headers = get_auth_header(token)
-    result = get(url, headers=headers)
+    result = requests.get(url, headers=headers)
     json_result = json.loads(result.content)['tracks']
     return json_result
 
@@ -63,16 +63,10 @@ def get_id_from_url(url):
     return result
 
 
-def information_about_track_by_id(token, url):
-
-    track_id = get_id_from_url(url)
-
-    if track_id.get('id') is None:
-        return 'invalid url'
-
-    url_with_id = f'https://api.spotify.com/v1/tracks/{track_id.get("id")}'
+def get_track_info(token, track_id):
+    url = f'https://api.spotify.com/v1/tracks/{track_id}'
     headers = get_auth_header(token)
-    response = get(url_with_id, headers=headers)
+    response = requests.get(url, headers=headers)
     json_response = json.loads(response.content)
 
     return json_response
@@ -83,7 +77,7 @@ if __name__ == "__main__":
     legit_url = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
 
     token = get_token()
-    print(information_about_track_by_id(token, legit_url))
+    print(get_track_info(token, '2Gt7fjNlx901pPRkvBiNBZ'))
 
     # result = search_for_artist(token, 'Пошлая Молли')
     # print(result.get('name'))
