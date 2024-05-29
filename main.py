@@ -63,14 +63,31 @@ def get_id_from_url(url):
     return result
 
 
+def information_about_track_by_id(token, url):
+
+    track_id = get_id_from_url(url)
+
+    if track_id.get('id') is None:
+        return 'invalid url'
+
+    url_with_id = f'https://api.spotify.com/v1/tracks/{track_id.get("id")}'
+    headers = get_auth_header(token)
+    response = get(url_with_id, headers=headers)
+    json_response = json.loads(response.content)
+
+    return json_response
+
+
 if __name__ == "__main__":
 
-    print(get_id_from_url('penis'))
-    # token = get_token()
+    legit_url = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
+
+    token = get_token()
+    print(information_about_track_by_id(token, legit_url))
+
     # result = search_for_artist(token, 'Пошлая Молли')
     # print(result.get('name'))
     # artist_id = result.get('id')
     # songs = get_songs_by_artist(token, artist_id)
-    #
     # for idx, song in enumerate(songs):
     #     print(f'{idx + 1}. {song.get("name")}')
