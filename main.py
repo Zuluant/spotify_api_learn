@@ -52,13 +52,15 @@ def get_songs_by_artist(token, artist_id):
 def get_id_from_url(url):
     pattern = '\/(\d.*)\?'
     re_pattern_id = re.search(pattern, url)
+    if re_pattern_id is None:
+        return 'invalid url'
     id_from_url = re_pattern_id.group(1)
     result = {
         'id': id_from_url
     }
     return result
 
-print(get_id_from_url('https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'))
+print(get_id_from_url('/123asd?'))
 
 
 token = get_token()
