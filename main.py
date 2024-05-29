@@ -62,14 +62,15 @@ def get_id_from_url(url):
     }
     return result
 
-print(get_id_from_url('penis'))
 
+if __name__ == "__main__":
 
-token = get_token()
-# result = search_for_artist(token, 'Пошлая Молли')
-# print(result.get('name'))
-# artist_id = result.get('id')
-# songs = get_songs_by_artist(token, artist_id)
-#
-# for idx, song in enumerate(songs):
-#     print(f'{idx + 1}. {song.get("name")}')
+    print(get_id_from_url('penis'))
+    # token = get_token()
+    # result = search_for_artist(token, 'Пошлая Молли')
+    # print(result.get('name'))
+    # artist_id = result.get('id')
+    # songs = get_songs_by_artist(token, artist_id)
+    #
+    # for idx, song in enumerate(songs):
+    #     print(f'{idx + 1}. {song.get("name")}')
