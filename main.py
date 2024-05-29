@@ -49,11 +49,13 @@ def get_songs_by_artist(token, artist_id):
     return json_result
 
 
-def get_id_from_link(link):
-    result = {'id': re.search('\/(\d.*)\?', link).group(1)}
+def get_id_from_url(url):
+    result = {
+        'id': re.search('\/(\d.*)\?', url).group(1)
+              }
     return result
 
-print(get_id_from_link('https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'))
+print(get_id_from_url('https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'))
 
 
 token = get_token()
