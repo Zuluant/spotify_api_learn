@@ -50,7 +50,8 @@ def get_songs_by_artist(token, artist_id):
 
 
 def get_id_from_url(url):
-    re_pattern_id = re.search('\/(\d.*)\?', url)
+    pattern = '\/(\d.*)\?'
+    re_pattern_id = re.search(pattern, url)
     id_from_url = re_pattern_id.group(1)
     result = {
         'id': id_from_url
