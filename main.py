@@ -1,7 +1,7 @@
 import json
 import os
 import base64
-from requests import post, get
+import requests
 import re
 
 CLIENT_ID = os.environ.get('CLIENT_ID_SPOTIFY_API')
@@ -18,7 +18,7 @@ def get_token():
         'Content-Type': 'application/x-www-form-urlencoded'
     }
     data = {'grant_type': 'client_credentials'}
-    result = post(url, headers=headers, data=data)
+    result = requests.post(url, headers=headers, data=data)
     json_result = json.loads(result.content)
     token = json_result['access_token']
     return token
@@ -33,7 +33,7 @@ def search_for_artist(token, artist_name):
     query = f'?q={artist_name}&type=artist&limit=1'
 
     query_url = f'{url}{query}'
-    result = get(query_url, headers=headers)
+    result = requests.get(query_url, headers=headers)
     json_result = json.loads(result.content)['artists']['items']
     if len(json_result) == 0:
         print('No artist with this name exists...')
@@ -44,7 +44,7 @@ def search_for_artist(token, artist_name):
 def get_songs_by_artist(token, artist_id):
     url = f'https://api.spotify.com/v1/artists/{artist_id}/top-tracks?country=US'
     headers = get_auth_header(token)
-    result = get(url, headers=headers)
+    result = requests.get(url, headers=headers)
     json_result = json.loads(result.content)['tracks']
     return json_result
 
@@ -63,14 +63,26 @@ def get_id_from_url(url):
     return result
 
 
+def get_track_info(token, track_id):
+    url = f'https://api.spotify.com/v1/tracks/{track_id}'
+    headers = get_auth_header(token)
+    response = requests.get(url, headers=headers)
+    json_response = json.loads(response.content)
+
+    return json_response
+
+
 if __name__ == "__main__":
 
-    print(get_id_from_url('penis'))
-    # token = get_token()
+    legit_url = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
+    track_data = get_id_from_url(legit_url)
+    track_id = track_data.get('id')
+    token = get_token()
+    print(get_track_info(token, track_id))
+
     # result = search_for_artist(token, 'Пошлая Молли')
     # print(result.get('name'))
     # artist_id = result.get('id')
     # songs = get_songs_by_artist(token, artist_id)
-    #
     # for idx, song in enumerate(songs):
     #     print(f'{idx + 1}. {song.get("name")}')
