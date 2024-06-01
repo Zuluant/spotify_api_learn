@@ -76,8 +76,8 @@ def get_track_info(token, track_id):
     artists_list_unpacking = artists_from_json_response[0]
     artist_name = artists_list_unpacking.get('name')
 
-    dict_track_url = json_response.get('external_urls')
-    spotify_track_url = dict_track_url.get('spotify')
+    external_urls = json_response.get('external_urls')
+    spotify_track_url = external_urls.get('spotify')
 
     external_ids = json_response.get('external_ids')
     isrc = external_ids.get('isrc')
