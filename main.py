@@ -67,9 +67,29 @@ def get_track_info(token, track_id):
     url = f'https://api.spotify.com/v1/tracks/{track_id}'
     headers = get_auth_header(token)
     response = requests.get(url, headers=headers)
+
     json_response = json.loads(response.content)
 
-    return json_response
+    track_name = json_response.get('name')
+
+    artists_from_json_response = json_response.get('artists')
+    artists_list_unpacking = artists_from_json_response[0]
+    artist_name = artists_list_unpacking.get('name')
+
+    external_urls = json_response.get('external_urls')
+    spotify_track_url = external_urls.get('spotify')
+
+    external_ids = json_response.get('external_ids')
+    isrc = external_ids.get('isrc')
+
+    result = {
+        'track_name': track_name,
+        'artist_name': artist_name,
+        'spotify_track_url': spotify_track_url,
+        'isrc': isrc
+    }
+
+    return result
 
 
 if __name__ == "__main__":
