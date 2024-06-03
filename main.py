@@ -4,11 +4,11 @@ import base64
 import requests
 import re
 
-CLIENT_ID_SPOTIFY = os.environ.get('CLIENT_ID_SPOTIFY_API')
-CLIENT_SECRET_SPOTIFY = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
+SPOTIFY_CLIENT_ID = os.environ.get('CLIENT_ID_SPOTIFY_API')
+SPOTIFY_CLIENT_SECRET = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
 
 def get_token_spotify():
-    auth_string = f'{CLIENT_ID_SPOTIFY}:{CLIENT_SECRET_SPOTIFY}'
+    auth_string = f'{SPOTIFY_CLIENT_ID}:{SPOTIFY_CLIENT_SECRET}'
     auth_bytes = auth_string.encode('utf-8')
     auth_base64 = str(base64.b64encode(auth_bytes), 'utf-8')
 
