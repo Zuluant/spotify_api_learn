@@ -4,11 +4,11 @@ import base64
 import requests
 import re
 
-CLIENT_ID = os.environ.get('CLIENT_ID_SPOTIFY_API')
-CLIENT_SECRET = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
+CLIENT_ID_SPOTIFY = os.environ.get('CLIENT_ID_SPOTIFY_API')
+CLIENT_SECRET_SPOTIFY = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
 
-def get_token():
-    auth_string = f'{CLIENT_ID}:{CLIENT_SECRET}'
+def get_token_spotify():
+    auth_string = f'{CLIENT_ID_SPOTIFY}:{CLIENT_SECRET_SPOTIFY}'
     auth_bytes = auth_string.encode('utf-8')
     auth_base64 = str(base64.b64encode(auth_bytes), 'utf-8')
 
@@ -24,12 +24,12 @@ def get_token():
     return token
 
 
-def get_auth_header(token):
+def get_auth_header_spotify(token):
     return {'Authorization': f'Bearer {token}'}
 
-def search_for_artist(token, artist_name):
+def search_for_artist_spotify(token, artist_name):
     url = 'https://api.spotify.com/v1/search'
-    headers = get_auth_header(token)
+    headers = get_auth_header_spotify(token)
     query = f'?q={artist_name}&type=artist&limit=1'
 
     query_url = f'{url}{query}'
@@ -41,15 +41,15 @@ def search_for_artist(token, artist_name):
 
     return json_result[0]
 
-def get_songs_by_artist(token, artist_id):
+def get_songs_by_artist_spotify(token, artist_id):
     url = f'https://api.spotify.com/v1/artists/{artist_id}/top-tracks?country=US'
-    headers = get_auth_header(token)
+    headers = get_auth_header_spotify(token)
     result = requests.get(url, headers=headers)
     json_result = json.loads(result.content)['tracks']
     return json_result
 
 
-def get_id_from_url(url):
+def get_id_from_url_spotify(url):
     pattern = '\/(\d.*)\?'
     re_pattern_id = re.search(pattern, url)
     if re_pattern_id:
@@ -63,9 +63,9 @@ def get_id_from_url(url):
     return result
 
 
-def get_track_info(token, track_id):
+def get_track_info_spotify(token, track_id):
     url = f'https://api.spotify.com/v1/tracks/{track_id}'
-    headers = get_auth_header(token)
+    headers = get_auth_header_spotify(token)
     response = requests.get(url, headers=headers)
 
     json_response = json.loads(response.content)
@@ -94,15 +94,8 @@ def get_track_info(token, track_id):
 
 if __name__ == "__main__":
 
-    legit_url = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
-    track_data = get_id_from_url(legit_url)
-    track_id = track_data.get('id')
-    token = get_token()
-    print(get_track_info(token, track_id))
-
-    # result = search_for_artist(token, 'Пошлая Молли')
-    # print(result.get('name'))
-    # artist_id = result.get('id')
-    # songs = get_songs_by_artist(token, artist_id)
-    # for idx, song in enumerate(songs):
-    #     print(f'{idx + 1}. {song.get("name")}')
+    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
+    track_data_spotify = get_id_from_url_spotify(legit_url_spotify)
+    track_id_spotify = track_data_spotify.get('id')
+    token_spotify = get_token_spotify()
+    print(get_track_info_spotify(token_spotify, track_id_spotify))
