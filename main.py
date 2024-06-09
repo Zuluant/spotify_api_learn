@@ -103,8 +103,9 @@ def get_service_youtube():
 
 
 def get_info_from_yt_video(video_name, artist_name):
-    req = get_service_youtube().search().list(q=f'{video_name} {artist_name}', part='snippet', type='video', maxResults=1)
-    req_execute = req.execute()
+    req_search = get_service_youtube().search()
+    req_list = req_search.list(q=f'{video_name} {artist_name}', part='snippet', type='video', maxResults=1)
+    req_execute = req_list.execute()
     item = req_execute.get('items')
     unpacked_item = item[0]
     ids = unpacked_item.get('id')
@@ -123,7 +124,7 @@ def get_yt_music_url(video_id):
 
 if __name__ == "__main__":
 
-    legit_url_spotify = 'https://music.youtube.com/watch?v=vFHBOKa_ZG0'
+    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=f2716054adc24cb8'
 
     # legit_url_spotify = input('insert track link: ')
     if 'https://open.spotify.com' in legit_url_spotify:
