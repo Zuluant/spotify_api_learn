@@ -98,7 +98,7 @@ def get_track_info_spotify(token, track_id):
 
 
 def get_service_youtube():
-    service = build('youtube', 'v3', developerKey=YOUTUBE_API_KEY)
+    service = build(YOUTUBE_API_SERVICE_NAME, YOUTUBE_API_VERSION, developerKey=YOUTUBE_API_KEY)
     return service
 
 
@@ -123,7 +123,7 @@ def get_yt_music_url(video_id):
 
 if __name__ == "__main__":
 
-    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=111df8e6d2364308'
+    legit_url_spotify = 'https://music.youtube.com/watch?v=vFHBOKa_ZG0'
 
     # legit_url_spotify = input('insert track link: ')
     if 'https://open.spotify.com' in legit_url_spotify:
