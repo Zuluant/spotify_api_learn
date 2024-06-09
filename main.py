@@ -124,10 +124,10 @@ def get_yt_music_url(video_id):
 
 if __name__ == "__main__":
 
-    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=f2716054adc24cb8'
+    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=4b3537d6240a4da4'
 
     # legit_url_spotify = input('insert track link: ')
-    if 'https://open.spotify.com' in legit_url_spotify:
+    if 'open.spotify.com' in legit_url_spotify:
 
         track_data_spotify = get_id_from_url_spotify(legit_url_spotify)
         track_id_spotify = track_data_spotify.get('id')
