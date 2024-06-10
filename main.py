@@ -4,8 +4,13 @@ import base64
 import requests
 import re
 
+from googleapiclient.discovery import build
+
 SPOTIFY_CLIENT_ID = os.environ.get('CLIENT_ID_SPOTIFY_API')
 SPOTIFY_CLIENT_SECRET = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
+YOUTUBE_API_KEY = os.environ.get('YOUTUBE_API_KEY')
+YOUTUBE_API_SERVICE_NAME = 'youtube'
+YOUTUBE_API_VERSION = 'v3'
 
 def get_token_spotify():
     auth_string = f'{SPOTIFY_CLIENT_ID}:{SPOTIFY_CLIENT_SECRET}'
@@ -92,10 +97,50 @@ def get_track_info_spotify(token, track_id):
     return result
 
 
+def get_service_youtube():
+    service = build(YOUTUBE_API_SERVICE_NAME, YOUTUBE_API_VERSION, developerKey=YOUTUBE_API_KEY)
+    return service
+
+
+def get_info_from_yt_video(video_name, artist_name):
+    req_search = get_service_youtube().search()
+    req_list = req_search.list(q=f'{video_name} {artist_name}', part='snippet', type='video', maxResults=1)
+    req_execute = req_list.execute()
+    item = req_execute.get('items')
+    unpacked_item = item[0]
+    ids = unpacked_item.get('id')
+    video_id = ids.get('videoId')
+    result = {
+        'video_id': video_id
+    }
+    return result
+
+
+def get_yt_music_url(video_id):
+    url = f'https://music.youtube.com/watch?v={video_id}'
+    result = f'link on youtube music: {url}'
+    return result
+
+
 if __name__ == "__main__":
 
-    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=e405b28716314761'
-    track_data_spotify = get_id_from_url_spotify(legit_url_spotify)
-    track_id_spotify = track_data_spotify.get('id')
-    token_spotify = get_token_spotify()
-    print(get_track_info_spotify(token_spotify, track_id_spotify))
+    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=4b3537d6240a4da4'
+
+    # legit_url_spotify = input('insert track link: ')
+    if 'open.spotify.com' in legit_url_spotify:
+
+        track_data_spotify = get_id_from_url_spotify(legit_url_spotify)
+        track_id_spotify = track_data_spotify.get('id')
+        token_spotify = get_token_spotify()
+        track_info_spotify = get_track_info_spotify(token_spotify, track_id_spotify)
+
+        track_name = track_info_spotify.get('track_name')
+        artist_name = track_info_spotify.get('artist_name')
+
+        search_youtube_video = get_info_from_yt_video(track_name, artist_name)
+        get_yt_music_url = get_yt_music_url(search_youtube_video.get('video_id'))
+        print(get_yt_music_url)
+
+    else:
+        print("at the moment we only accept spotify links")
+        print('please insert spotify link')
