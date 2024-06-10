@@ -137,8 +137,7 @@ def get_info_from_yt_video(video_name, artist_name):
 
 
 def get_yt_music_url(video_id):
-    url = f'https://music.youtube.com/watch?v={video_id}'
-    result = f'link on youtube music: {url}'
+    result = f'https://music.youtube.com/watch?v={video_id}'
     return result
 
 
@@ -179,8 +178,8 @@ def get_yt_video_info_by_id(id):
 
 if __name__ == "__main__":
 
-    # legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=4b3537d6240a4da4'
-    # legit_url_yt_music = 'https://music.youtube.com/watch?v=vFHBOKa_ZG0'
+    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=4b3537d6240a4da4'
+    legit_url_yt_music = 'https://music.youtube.com/watch?v=vFHBOKa_ZG0'
 
     legit_url = input('insert track link: ')
     if 'open.spotify.com' in legit_url:
