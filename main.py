@@ -107,7 +107,7 @@ def get_spotify_url_by_track_name(token, track_name, artist_name):
     headers = get_auth_header_spotify(token)
 
     url = f'https://api.spotify.com/v1/search'
-    query = f'?q={track_name}{artist_name}&type=track&limit=1'
+    query = f'?q={track_name}&type=track&limit=1'
     query_url = f'{url}{query}'
 
     response = requests.get(query_url, headers=headers)
@@ -160,7 +160,7 @@ def get_id_from_url_yt_music(url):
     result = {
         'id': id_from_url
     }
-    print(result)
+
     return result
 
 
@@ -200,7 +200,7 @@ def main_function(url):
 
         search_youtube_video = get_info_from_yt_video(track_name, artist_name)
         get_yt_music_url_variable = get_yt_music_url(search_youtube_video.get('video_id'))
-        result = f'link on youtube music: \n{get_yt_music_url_variable}'
+        result = f'youtube music link: \n{get_yt_music_url_variable}'
 
     else:
         video_id = get_id_from_url_yt_music(url).get('id')
@@ -210,7 +210,7 @@ def main_function(url):
         token_spotify = get_token_spotify()
 
         spotify_track_url = get_spotify_url_by_track_name(token_spotify, video_name, channel_name)
-        result = f'link on spotify: \n{spotify_track_url}'
+        result = f'spotify link: \n{spotify_track_url}'
 
     return result
 
@@ -221,7 +221,7 @@ if __name__ == "__main__":
 
     @bot.message_handler(commands=['start'])
     def main(message):
-        bot.send_message(message.chat.id, 'test')
+        bot.send_message(message.chat.id, 'insert track link:')
 
 
     @bot.message_handler()
