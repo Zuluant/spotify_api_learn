@@ -3,6 +3,7 @@ import os
 import base64
 import requests
 import re
+import telebot
 
 from googleapiclient.discovery import build
 
@@ -11,6 +12,7 @@ SPOTIFY_CLIENT_SECRET = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
 YOUTUBE_API_KEY = os.environ.get('YOUTUBE_API_KEY')
 YOUTUBE_API_SERVICE_NAME = 'youtube'
 YOUTUBE_API_VERSION = 'v3'
+BOT_TOKEN = os.environ.get('MUSIC_URL_CONVERTER_BOT')
 
 def get_token_spotify():
     auth_string = f'{SPOTIFY_CLIENT_ID}:{SPOTIFY_CLIENT_SECRET}'
@@ -100,12 +102,12 @@ def get_track_info_spotify(token, track_id):
     return result
 
 
-def get_spotify_url_by_track_name(token, track_name):
+def get_spotify_url_by_track_name(token, track_name, artist_name):
 
     headers = get_auth_header_spotify(token)
 
     url = f'https://api.spotify.com/v1/search'
-    query = f'?q={track_name}&type=track&limit=1'
+    query = f'?q={track_name}{artist_name}&type=track&limit=1'
     query_url = f'{url}{query}'
 
     response = requests.get(query_url, headers=headers)
@@ -145,7 +147,10 @@ def get_yt_music_url(video_id):
 
 
 def get_id_from_url_yt_music(url):
-    pattern = r'/watch\?v=(\w*)'
+    if '&si=' in url:
+        pattern = r'/watch\?v=(\w*.*)&si'
+    else:
+        pattern = r'/watch\?v=(\w*.*)'
     re_pattern_id = re.search(pattern, url)
     if re_pattern_id:
         id_from_url = re_pattern_id.group(1)
@@ -155,11 +160,12 @@ def get_id_from_url_yt_music(url):
     result = {
         'id': id_from_url
     }
+    print(result)
     return result
 
 
 def get_yt_video_info_by_id(id):
-    yt_request_url = f'https://www.googleapis.com/youtube/v3/videos?part=id%2C+snippet&id={video_id}&key={YOUTUBE_API_KEY}'
+    yt_request_url = f'https://www.googleapis.com/youtube/v3/videos?part=id%2C+snippet&id={id}&key={YOUTUBE_API_KEY}'
     req = requests.get(yt_request_url)
 
     json_response = json.loads(req.content)
@@ -167,27 +173,24 @@ def get_yt_video_info_by_id(id):
     unpacked_items = items[0]
     snippet = unpacked_items.get('snippet')
     title = snippet.get('title')
-    channel_title = unpacked_items.get('channelTitle')
+    channel_title = snippet.get('channelTitle')
+
 
     video_name = title
-    channel_name = '#'
+    channel_name = channel_title
 
     result = {
         'video_name': video_name,
         'channel_name': channel_name
     }
+
     return result
 
 
-if __name__ == "__main__":
+def main_function(url):
+    if 'open.spotify.com' in url:
 
-    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=4b3537d6240a4da4'
-    legit_url_yt_music = 'https://music.youtube.com/watch?v=vFHBOKa_ZG0'
-
-    legit_url = input('insert track link: ')
-    if 'open.spotify.com' in legit_url:
-
-        track_data_spotify = get_id_from_url_spotify(legit_url)
+        track_data_spotify = get_id_from_url_spotify(url)
         track_id_spotify = track_data_spotify.get('id')
         token_spotify = get_token_spotify()
         track_info_spotify = get_track_info_spotify(token_spotify, track_id_spotify)
@@ -196,16 +199,36 @@ if __name__ == "__main__":
         artist_name = track_info_spotify.get('artist_name')
 
         search_youtube_video = get_info_from_yt_video(track_name, artist_name)
-        get_yt_music_url = get_yt_music_url(search_youtube_video.get('video_id'))
-        print(f'link on youtube music: {get_yt_music_url}')
-
+        get_yt_music_url_variable = get_yt_music_url(search_youtube_video.get('video_id'))
+        result = f'link on youtube music: \n{get_yt_music_url_variable}'
 
     else:
-        video_id = get_id_from_url_yt_music(legit_url).get('id')
+        video_id = get_id_from_url_yt_music(url).get('id')
         yt_video_info = get_yt_video_info_by_id(video_id)
         video_name = yt_video_info.get('video_name')
+        channel_name = yt_video_info.get('channel_name')
         token_spotify = get_token_spotify()
 
-        spotify_track_url = get_spotify_url_by_track_name(token_spotify, video_name)
+        spotify_track_url = get_spotify_url_by_track_name(token_spotify, video_name, channel_name)
+        result = f'link on spotify: \n{spotify_track_url}'
 
-        print(f'link on spotify: {spotify_track_url}')
+    return result
+
+
+if __name__ == "__main__":
+
+    bot = telebot.TeleBot(BOT_TOKEN)
+
+    @bot.message_handler(commands=['start'])
+    def main(message):
+        bot.send_message(message.chat.id, 'test')
+
+
+    @bot.message_handler()
+    def url_converter(message):
+        if 'open.spotify.com' in message.text or 'music.youtube.com' in message.text:
+            bot.send_message(message.chat.id, main_function(message.text))
+        else:
+            bot.send_message(message.chat.id, 'incorrect url')
+
+    bot.polling(none_stop=True)
