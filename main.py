@@ -55,7 +55,10 @@ def get_songs_by_artist_spotify(token, artist_id):
 
 
 def get_id_from_url_spotify(url):
-    pattern = r'\/(\d.*)\?'
+    if '?si=' in url:
+        pattern = r'\/(\d.*)\?'
+    else:
+        pattern = r'\/(\d.*)'
     re_pattern_id = re.search(pattern, url)
     if re_pattern_id:
         id_from_url = re_pattern_id.group(1)
@@ -97,6 +100,26 @@ def get_track_info_spotify(token, track_id):
     return result
 
 
+def get_spotify_url_by_track_name(token, track_name):
+
+    headers = get_auth_header_spotify(token)
+
+    url = f'https://api.spotify.com/v1/search'
+    query = f'?q={track_name}&type=track&limit=1'
+    query_url = f'{url}{query}'
+
+    response = requests.get(query_url, headers=headers)
+    json_response = json.loads(response.content)
+
+    tracks = json_response.get('tracks')
+    items = tracks.get('items')
+    unpacked_items = items[0]
+    external_urls = unpacked_items.get('external_urls')
+    track_url = external_urls.get('spotify')
+
+    return track_url
+
+
 def get_service_youtube():
     service = build(YOUTUBE_API_SERVICE_NAME, YOUTUBE_API_VERSION, developerKey=YOUTUBE_API_KEY)
     return service
@@ -117,19 +140,54 @@ def get_info_from_yt_video(video_name, artist_name):
 
 
 def get_yt_music_url(video_id):
-    url = f'https://music.youtube.com/watch?v={video_id}'
-    result = f'link on youtube music: {url}'
+    result = f'https://music.youtube.com/watch?v={video_id}'
+    return result
+
+
+def get_id_from_url_yt_music(url):
+    pattern = r'/watch\?v=(\w*)'
+    re_pattern_id = re.search(pattern, url)
+    if re_pattern_id:
+        id_from_url = re_pattern_id.group(1)
+    else:
+        id_from_url = None
+        print('invalid url')
+    result = {
+        'id': id_from_url
+    }
+    return result
+
+
+def get_yt_video_info_by_id(id):
+    yt_request_url = f'https://www.googleapis.com/youtube/v3/videos?part=id%2C+snippet&id={video_id}&key={YOUTUBE_API_KEY}'
+    req = requests.get(yt_request_url)
+
+    json_response = json.loads(req.content)
+    items = json_response.get('items')
+    unpacked_items = items[0]
+    snippet = unpacked_items.get('snippet')
+    title = snippet.get('title')
+    channel_title = unpacked_items.get('channelTitle')
+
+    video_name = title
+    channel_name = '#'
+
+    result = {
+        'video_name': video_name,
+        'channel_name': channel_name
+    }
     return result
 
 
 if __name__ == "__main__":
 
     legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=4b3537d6240a4da4'
+    legit_url_yt_music = 'https://music.youtube.com/watch?v=vFHBOKa_ZG0'
 
-    # legit_url_spotify = input('insert track link: ')
-    if 'open.spotify.com' in legit_url_spotify:
+    legit_url = input('insert track link: ')
+    if 'open.spotify.com' in legit_url:
 
-        track_data_spotify = get_id_from_url_spotify(legit_url_spotify)
+        track_data_spotify = get_id_from_url_spotify(legit_url)
         track_id_spotify = track_data_spotify.get('id')
         token_spotify = get_token_spotify()
         track_info_spotify = get_track_info_spotify(token_spotify, track_id_spotify)
@@ -139,8 +197,15 @@ if __name__ == "__main__":
 
         search_youtube_video = get_info_from_yt_video(track_name, artist_name)
         get_yt_music_url = get_yt_music_url(search_youtube_video.get('video_id'))
-        print(get_yt_music_url)
+        print(f'link on youtube music: {get_yt_music_url}')
+
 
     else:
-        print("at the moment we only accept spotify links")
-        print('please insert spotify link')
+        video_id = get_id_from_url_yt_music(legit_url).get('id')
+        yt_video_info = get_yt_video_info_by_id(video_id)
+        video_name = yt_video_info.get('video_name')
+        token_spotify = get_token_spotify()
+
+        spotify_track_url = get_spotify_url_by_track_name(token_spotify, video_name)
+
+        print(f'link on spotify: {spotify_track_url}')
