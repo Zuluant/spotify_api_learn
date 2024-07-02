@@ -209,7 +209,6 @@ def get_info_from_yt_music_video(video_id):
     ytmusic = YTMusic()
     search_song_by_id = ytmusic.get_song(video_id)
     song_video_details = search_song_by_id.get('videoDetails')
-    print(song_video_details)
 
     title = song_video_details.get('title')
     author = song_video_details.get('author')
