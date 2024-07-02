@@ -3,6 +3,8 @@ import os
 import base64
 import requests
 import re
+import telebot
+from ytmusicapi import YTMusic
 
 from googleapiclient.discovery import build
 
@@ -11,6 +13,7 @@ SPOTIFY_CLIENT_SECRET = os.environ.get('CLIENT_SECRET_SPOTIFY_API')
 YOUTUBE_API_KEY = os.environ.get('YOUTUBE_API_KEY')
 YOUTUBE_API_SERVICE_NAME = 'youtube'
 YOUTUBE_API_VERSION = 'v3'
+BOT_TOKEN = os.environ.get('MUSIC_URL_CONVERTER_BOT')
 
 def get_token_spotify():
     auth_string = f'{SPOTIFY_CLIENT_ID}:{SPOTIFY_CLIENT_SECRET}'
@@ -55,7 +58,10 @@ def get_songs_by_artist_spotify(token, artist_id):
 
 
 def get_id_from_url_spotify(url):
-    pattern = r'\/(\d.*)\?'
+    if '?si=' in url:
+        pattern = r'\/(\d.*)\?'
+    else:
+        pattern = r'\/(\d.*)'
     re_pattern_id = re.search(pattern, url)
     if re_pattern_id:
         id_from_url = re_pattern_id.group(1)
@@ -97,6 +103,32 @@ def get_track_info_spotify(token, track_id):
     return result
 
 
+def get_spotify_url_by_track_name(token, track_name, artist_name):
+
+    headers = get_auth_header_spotify(token)
+
+    lower_case_track_name = track_name.lower()
+    lower_case_artist_name = artist_name.lower()
+    remove_topic_from_artist_name = lower_case_artist_name.replace("- topic", "")
+
+    url = f'https://api.spotify.com/v1/search'
+    query = f'?q={lower_case_track_name} {remove_topic_from_artist_name}&type=track'
+    query_url = f'{url}{query}'
+
+    response = requests.get(query_url, headers=headers)
+    json_response = json.loads(response.content)
+
+    tracks = json_response.get('tracks')
+    items = tracks.get('items')
+
+    unpacked_items = items[0]
+
+    external_urls = unpacked_items.get('external_urls')
+    track_url = external_urls.get('spotify')
+
+    return track_url
+
+
 def get_service_youtube():
     service = build(YOUTUBE_API_SERVICE_NAME, YOUTUBE_API_VERSION, developerKey=YOUTUBE_API_KEY)
     return service
@@ -117,19 +149,84 @@ def get_info_from_yt_video(video_name, artist_name):
 
 
 def get_yt_music_url(video_id):
-    url = f'https://music.youtube.com/watch?v={video_id}'
-    result = f'link on youtube music: {url}'
+    result = f'https://music.youtube.com/watch?v={video_id}'
     return result
 
 
-if __name__ == "__main__":
+def get_id_from_url_yt_music(url):
+    if '&si=' in url:
+        pattern = r'/watch\?v=(\w*.*)&si'
+    else:
+        pattern = r'/watch\?v=(\w*.*)'
+    re_pattern_id = re.search(pattern, url)
+    if re_pattern_id:
+        id_from_url = re_pattern_id.group(1)
+    else:
+        id_from_url = None
+        print('invalid url')
+    result = {
+        'id': id_from_url
+    }
 
-    legit_url_spotify = 'https://open.spotify.com/track/2Gt7fjNlx901pPRkvBiNBZ?si=4b3537d6240a4da4'
+    return result
 
-    # legit_url_spotify = input('insert track link: ')
-    if 'open.spotify.com' in legit_url_spotify:
 
-        track_data_spotify = get_id_from_url_spotify(legit_url_spotify)
+def get_yt_video_info_by_id(id):
+    yt_request_url = f'https://www.googleapis.com/youtube/v3/videos?part=id%2C+snippet&id={id}&key={YOUTUBE_API_KEY}'
+    req = requests.get(yt_request_url)
+
+    json_response = json.loads(req.content)
+    items = json_response.get('items')
+    unpacked_items = items[0]
+    snippet = unpacked_items.get('snippet')
+    title = snippet.get('title')
+    channel_title = snippet.get('channelTitle')
+
+    video_name = title
+    channel_name = channel_title
+
+    result = {
+        'video_name': video_name,
+        'channel_name': channel_name
+    }
+
+    return result
+
+
+def search_track_on_yt_music(track_name, artist_name):
+    ytmusic = YTMusic()
+    search_result = ytmusic.search(f'{artist_name} {track_name}')
+
+    top_track = search_result[0]
+    video_id = top_track.get('videoId')
+
+    result_yt_music_url = f'https://music.youtube.com/watch?v={video_id}'
+
+    return result_yt_music_url
+
+
+def get_info_from_yt_music_video(video_id):
+    ytmusic = YTMusic()
+    search_song_by_id = ytmusic.get_song(video_id)
+    song_video_details = search_song_by_id.get('videoDetails')
+
+    title = song_video_details.get('title')
+    author = song_video_details.get('author')
+
+    result = {
+        'track_name': title,
+        'artist_name': author
+    }
+
+    return result
+
+
+
+
+def main_function(url):
+    if 'open.spotify.com' in url:
+
+        track_data_spotify = get_id_from_url_spotify(url)
         track_id_spotify = track_data_spotify.get('id')
         token_spotify = get_token_spotify()
         track_info_spotify = get_track_info_spotify(token_spotify, track_id_spotify)
@@ -137,10 +234,37 @@ if __name__ == "__main__":
         track_name = track_info_spotify.get('track_name')
         artist_name = track_info_spotify.get('artist_name')
 
-        search_youtube_video = get_info_from_yt_video(track_name, artist_name)
-        get_yt_music_url = get_yt_music_url(search_youtube_video.get('video_id'))
-        print(get_yt_music_url)
+        result = search_track_on_yt_music(track_name, artist_name)
 
     else:
-        print("at the moment we only accept spotify links")
-        print('please insert spotify link')
+        video_id = get_id_from_url_yt_music(url).get('id')
+
+        yt_music_video_info = get_info_from_yt_music_video(video_id)
+        video_name = yt_music_video_info.get('track_name')
+        channel_name = yt_music_video_info.get('artist_name')
+
+        token_spotify = get_token_spotify()
+
+        spotify_track_url = get_spotify_url_by_track_name(token_spotify, video_name, channel_name)
+        result = f'spotify link: \n{spotify_track_url}'
+
+    return result
+
+
+if __name__ == "__main__":
+
+    bot = telebot.TeleBot(BOT_TOKEN)
+
+    @bot.message_handler(commands=['start'])
+    def main(message):
+        bot.send_message(message.chat.id, 'insert track link:')
+
+
+    @bot.message_handler()
+    def url_converter(message):
+        if 'open.spotify.com' in message.text or 'music.youtube.com' in message.text:
+            bot.send_message(message.chat.id, main_function(message.text))
+        else:
+            bot.send_message(message.chat.id, 'incorrect url')
+
+    bot.polling(none_stop=True)
