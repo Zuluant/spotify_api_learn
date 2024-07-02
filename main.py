@@ -4,6 +4,7 @@ import base64
 import requests
 import re
 import telebot
+from ytmusicapi import YTMusic
 
 from googleapiclient.discovery import build
 
@@ -106,8 +107,12 @@ def get_spotify_url_by_track_name(token, track_name, artist_name):
 
     headers = get_auth_header_spotify(token)
 
+    lower_case_track_name = track_name.lower()
+    lower_case_artist_name = artist_name.lower()
+    remove_topic_from_artist_name = lower_case_artist_name.replace("- topic", "")
+
     url = f'https://api.spotify.com/v1/search'
-    query = f'?q={track_name}&type=track&limit=1'
+    query = f'?q={lower_case_track_name} {remove_topic_from_artist_name}&type=track'
     query_url = f'{url}{query}'
 
     response = requests.get(query_url, headers=headers)
@@ -115,7 +120,9 @@ def get_spotify_url_by_track_name(token, track_name, artist_name):
 
     tracks = json_response.get('tracks')
     items = tracks.get('items')
+
     unpacked_items = items[0]
+
     external_urls = unpacked_items.get('external_urls')
     track_url = external_urls.get('spotify')
 
@@ -175,7 +182,6 @@ def get_yt_video_info_by_id(id):
     title = snippet.get('title')
     channel_title = snippet.get('channelTitle')
 
-
     video_name = title
     channel_name = channel_title
 
@@ -185,6 +191,37 @@ def get_yt_video_info_by_id(id):
     }
 
     return result
+
+
+def search_track_on_yt_music(track_name, artist_name):
+    ytmusic = YTMusic()
+    search_result = ytmusic.search(f'{artist_name} {track_name}')
+
+    top_track = search_result[0]
+    video_id = top_track.get('videoId')
+
+    result_yt_music_url = f'https://music.youtube.com/watch?v={video_id}'
+
+    return result_yt_music_url
+
+
+def get_info_from_yt_music_video(video_id):
+    ytmusic = YTMusic()
+    search_song_by_id = ytmusic.get_song(video_id)
+    song_video_details = search_song_by_id.get('videoDetails')
+    print(song_video_details)
+
+    title = song_video_details.get('title')
+    author = song_video_details.get('author')
+
+    result = {
+        'track_name': title,
+        'artist_name': author
+    }
+
+    return result
+
+
 
 
 def main_function(url):
@@ -198,15 +235,15 @@ def main_function(url):
         track_name = track_info_spotify.get('track_name')
         artist_name = track_info_spotify.get('artist_name')
 
-        search_youtube_video = get_info_from_yt_video(track_name, artist_name)
-        get_yt_music_url_variable = get_yt_music_url(search_youtube_video.get('video_id'))
-        result = f'youtube music link: \n{get_yt_music_url_variable}'
+        result = search_track_on_yt_music(track_name, artist_name)
 
     else:
         video_id = get_id_from_url_yt_music(url).get('id')
-        yt_video_info = get_yt_video_info_by_id(video_id)
-        video_name = yt_video_info.get('video_name')
-        channel_name = yt_video_info.get('channel_name')
+
+        yt_music_video_info = get_info_from_yt_music_video(video_id)
+        video_name = yt_music_video_info.get('track_name')
+        channel_name = yt_music_video_info.get('artist_name')
+
         token_spotify = get_token_spotify()
 
         spotify_track_url = get_spotify_url_by_track_name(token_spotify, video_name, channel_name)
