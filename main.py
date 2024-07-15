@@ -195,7 +195,7 @@ def get_yt_video_info_by_id(id):
 
 def search_track_on_yt_music(track_name, artist_name):
     ytmusic = YTMusic()
-    search_result = ytmusic.search(f'{artist_name} {track_name}')
+    search_result = ytmusic.search(f'{artist_name} {track_name}', filter='songs')
 
     top_track = search_result[0]
     video_id = top_track.get('videoId')
@@ -252,6 +252,14 @@ def main_function(url):
 
 
 if __name__ == "__main__":
+
+    # url = 'https://open.spotify.com/track/0wEGo9LsSrSUz9HOtraWAO?si=6a4828abec7a4276'
+    # url_edit = 'https://open.spotify.com/track/7kcApwUclbIw9B6MuVmqPc?si=4cbb8402ad194a51'
+    # new_url = 'https://open.spotify.com/track/3mtD9289UiIcGWu6BOvS1t?si=61384377674c44b3'
+
+    # print(main_function(url))
+    # print(main_function(url_edit))
+    # print(main_function(new_url))
 
     bot = telebot.TeleBot(BOT_TOKEN)
 
